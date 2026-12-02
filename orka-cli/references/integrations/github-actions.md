@@ -166,7 +166,7 @@ Emulator config vars (set on the container):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ORKA_EMULATOR_DEPLOY_TIMEOUT` | `10` | Minutes to wait for each emulator. Keep above `5` (the operator's `AVD_UNSCHEDULABLE_TIMEOUT`) or a scheduling failure reads as a generic timeout. The first deploy of a platform on a node downloads the system image, hence the generous default |
+| `ORKA_EMULATOR_DEPLOY_TIMEOUT` | `10` | Minutes to wait for each emulator. Keep above `5`: Orka marks an emulator it can't schedule as failed after 5 minutes, and a shorter timeout reports that as a generic timeout. The first deploy of a platform on a node downloads the system image, hence the generous default |
 | `EMULATOR_CONFIG_REFRESH_INTERVAL` | `60s` | How often emulator configs are re-read |
 
 Each job receives its emulators' addresses as env vars (the only way a job can find them, since it can't query the cluster). The relay is reachable from any VM on the emulator's node, not just the paired VM, so it is not private to the job (a job can reach another runner VM's emulators on the same node, including another scale set's). The runner does not connect for you.
@@ -187,7 +187,7 @@ Each job receives its emulators' addresses as env vars (the only way a job can f
     done
 ```
 
-Behavior: all-or-nothing (if any emulator fails to deploy, the VM and its emulators are deleted and retried with backoff); a pairing too large for any node throttles the scale set to one job at a time (`emulator_capacity_breaker_open` metric is `1`) rather than failing outright; emulators are per runner, not per job, so one scale set offers one device set (run another instance for different targets). Plan about 5 to 6 GB of host memory per emulator. With `ENABLE_METRICS`, emulator metrics are exported: `emulator_deploy_total{result}`, `emulator_deploy_duration_seconds`, `emulator_orphans_reaped_total`, `emulator_dangling_configs`, `emulator_capacity_breaker_open`.
+Behavior: all-or-nothing (if any emulator fails to deploy, the VM and its emulators are deleted and retried with backoff); a pairing too large for any node throttles the scale set to one job at a time after 5 capacity failures in a row across its jobs (`emulator_capacity_breaker_open` metric is `1`) rather than failing outright; emulators are per runner, not per job, so one scale set offers one device set (run another instance for different targets). Plan about 5 to 6 GB of host memory per emulator. With `ENABLE_METRICS`, emulator metrics are exported: `emulator_deploy_total{result}`, `emulator_deploy_duration_seconds`, `emulator_orphans_reaped_total`, `emulator_dangling_configs`, `emulator_capacity_breaker_open`.
 
 ## Gotchas
 
