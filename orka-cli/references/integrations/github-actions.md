@@ -151,7 +151,7 @@ jobs:
 
 ## Android emulators
 
-Recent runner releases can pair Android emulators with every runner VM, so a job can run instrumented Android tests against an emulator on the same host. Apple silicon only, and `adb` must be in the VM image (or installed in the workflow, for example `android-actions/setup-android`).
+From runner v1.3.0, the runner can pair Android emulators with every runner VM, so a job can run instrumented Android tests against an emulator on the same host. Apple silicon only, and `adb` must be in the VM image (or installed in the workflow, for example `android-actions/setup-android`).
 
 **No setting enables it; pairing is by naming convention.** The runner deploys an emulator from every emulator config named `<ORKA_VM_CONFIG>-emulator` or `<ORKA_VM_CONFIG>-emulator-<SUFFIX>`. For `ORKA_VM_CONFIG=ios-build`:
 
