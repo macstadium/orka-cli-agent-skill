@@ -13,6 +13,7 @@ Image: `ghcr.io/macstadium/orka-github-runner:<TAG>`
 - [Auth](#auth)
 - [Multiple runners](#multiple-runners)
 - [Metrics](#metrics)
+- [Android emulators](#android-emulators)
 - [Gotchas](#gotchas)
 
 ## What it does
@@ -147,6 +148,46 @@ jobs:
   build:
     runs-on: my-github-runner
 ```
+
+## Android emulators
+
+Recent runner releases can pair Android emulators with every runner VM, so a job can run instrumented Android tests against an emulator on the same host. Apple silicon only, and `adb` must be in the VM image (or installed in the workflow, for example `android-actions/setup-android`).
+
+**No setting enables it; pairing is by naming convention.** The runner deploys an emulator from every emulator config named `<ORKA_VM_CONFIG>-emulator` or `<ORKA_VM_CONFIG>-emulator-<SUFFIX>`. For `ORKA_VM_CONFIG=ios-build`:
+
+```shell
+orka emc create ios-build-emulator --platform android-36 --image-type google_apis
+orka emc create ios-build-emulator-tablet --platform android-35 --image-type google_apis --device-profile pixel_tablet
+```
+
+Delete the configs to turn emulators off. Matching is exact: `ios-build-emulator` pairs with VM config `ios-build` only, never `ios`. A VM config whose own name contains `-emulator` is never paired. Configs are re-read on an interval, so changes take effect without a restart.
+
+Emulator config vars (set on the container):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ORKA_EMULATOR_DEPLOY_TIMEOUT` | `10` | Minutes to wait for each emulator. Keep above `5` (the operator's `AVD_UNSCHEDULABLE_TIMEOUT`) or a scheduling failure reads as a generic timeout. The first deploy of a platform on a node downloads the system image, hence the generous default |
+| `EMULATOR_CONFIG_REFRESH_INTERVAL` | `60s` | How often emulator configs are re-read |
+
+Each job receives its emulators' addresses as env vars (the only way to reach them: the address is on a bridge routable only from inside the paired VM). The runner does not connect for you.
+
+| Variable | Description |
+|----------|-------------|
+| `ORKA_EMULATOR_COUNT` | Number of paired emulators |
+| `ORKA_EMULATOR_<N>_ADB` | `host:port` for `adb connect`, 1-indexed in deploy order |
+| `ORKA_EMULATOR_ADB` / `_ADB_HOST` / `_ADB_PORT` | Aliases for the first emulator |
+| `ORKA_EMULATOR_ADB_TARGETS` | All `host:port`, comma-separated |
+| `ORKA_EMULATOR_<SUFFIX>_ADB` | Role alias per suffixed config, for example `ORKA_EMULATOR_TABLET_ADB`; suffix upper-cased, non-alphanumeric becomes `_` |
+
+```yaml
+- name: Connect to the Orka emulators
+  run: |
+    for t in ${ORKA_EMULATOR_ADB_TARGETS//,/ }; do
+      adb connect "$t"; adb -s "$t" wait-for-device
+    done
+```
+
+Behavior: all-or-nothing (if any emulator fails to deploy, the VM and its emulators are deleted and retried with backoff); a pairing too large for any node throttles the scale set to one job at a time (`emulator_capacity_breaker_open` metric is `1`) rather than failing outright; emulators are per runner, not per job, so one scale set offers one device set (run another instance for different targets). Plan about 5 to 6 GB of host memory per emulator. With `ENABLE_METRICS`, emulator metrics are exported: `emulator_deploy_total{result}`, `emulator_deploy_duration_seconds`, `emulator_orphans_reaped_total`, `emulator_dangling_configs`, `emulator_capacity_breaker_open`.
 
 ## Gotchas
 
