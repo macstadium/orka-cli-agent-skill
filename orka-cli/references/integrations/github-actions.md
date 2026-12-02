@@ -151,7 +151,7 @@ jobs:
 
 ## Android emulators
 
-From runner v1.3.0, the runner can pair Android emulators with every runner VM, so a job can run instrumented Android tests against an emulator on the same host. Apple silicon only, and `adb` must be in the VM image (or installed in the workflow, for example `android-actions/setup-android`).
+From runner v1.3.0, the runner can pair Android emulators with every runner VM, so a job can run instrumented Android tests against an emulator on the same host. Apple silicon only, and `adb` must be in the VM image (or installed in the workflow, for example `android-actions/setup-android`). Requires an Orka 4.0+ cluster and NAT-networked VMs (not bridged); don't use `google_apis_playstore` images, which deploy but reject every `adb` command as `unauthorized` and hang the job (use `google_apis` or `default`).
 
 **No setting enables it; pairing is by naming convention.** The runner deploys an emulator from every emulator config named `<ORKA_VM_CONFIG>-emulator` or `<ORKA_VM_CONFIG>-emulator-<SUFFIX>`. For `ORKA_VM_CONFIG=ios-build`:
 
@@ -169,7 +169,7 @@ Emulator config vars (set on the container):
 | `ORKA_EMULATOR_DEPLOY_TIMEOUT` | `10` | Minutes to wait for each emulator. Keep above `5` (the operator's `AVD_UNSCHEDULABLE_TIMEOUT`) or a scheduling failure reads as a generic timeout. The first deploy of a platform on a node downloads the system image, hence the generous default |
 | `EMULATOR_CONFIG_REFRESH_INTERVAL` | `60s` | How often emulator configs are re-read |
 
-Each job receives its emulators' addresses as env vars (the only way to reach them: the address is on a bridge routable only from inside the paired VM). The runner does not connect for you.
+Each job receives its emulators' addresses as env vars (the only way a job can find them, since it can't query the cluster). The relay is reachable from any VM on the emulator's node, not just the paired VM, so it is not private to the job (a job can reach another runner VM's emulators on the same node, including another scale set's). The runner does not connect for you.
 
 | Variable | Description |
 |----------|-------------|
