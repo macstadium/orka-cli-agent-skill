@@ -181,9 +181,12 @@ Each job receives its emulators' addresses as env vars (the only way a job can f
 
 ```yaml
 - name: Connect to the Orka emulators
+  timeout-minutes: 10
   run: |
     for t in ${ORKA_EMULATOR_ADB_TARGETS//,/ }; do
-      adb connect "$t"; adb -s "$t" wait-for-device
+      adb connect "$t"
+      adb -s "$t" wait-for-device
+      adb -s "$t" shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
     done
 ```
 
