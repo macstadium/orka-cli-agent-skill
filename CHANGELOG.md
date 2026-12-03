@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `integrations/github-actions.md`: an "Android emulators" section covering naming-convention pairing (`<ORKA_VM_CONFIG>-emulator` and `-emulator-<suffix>`), the per-job `ORKA_EMULATOR_*` variables and role aliases, the `ORKA_EMULATOR_DEPLOY_TIMEOUT` and `EMULATOR_CONFIG_REFRESH_INTERVAL` container variables, all-or-nothing retry and the capacity breaker, per-runner (not per-job) pairing, and the emulator metrics. Reconciled against orka-github-actions-integration#80.
+
+### Changed
+
+- `SKILL.md`: the hardware line now includes newer Apple silicon generations (M5, M6) alongside M1 through M4.
+- `image-workflows.md`: the macOS 27 host note now states that a cluster using NFS-hosted images or shared VM storage can't currently add macOS 27, and therefore M5 or M6, hosts, and that shared VM storage has no drop-in replacement yet.
+- `migration-workflows.md`: note that in-cluster Harbor is the default for new clusters and that existing NFS clusters can request Harbor from support with no engineering consult.
+
 ## [2.0.0] - 2026-11-03
 
 Orka 4.0. Verified against the Orka 4.0 release source and the published 4.0.0 CLI build. Major version because the CLI command changes.
