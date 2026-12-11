@@ -65,7 +65,7 @@ orka3 vmc create arm-version \
 
 ## Migrating NFS Images to OCI with Harbor
 
-Requires Orka 3.5+ (check with `orka version`) and a MacStadium-provisioned Harbor instance (request it from support@macstadium.com). Harbor credentials are in your firewall's Credentials section in My Cloud; the Harbor URL is usually the last IP in your Orka subnet (for example `https://10.221.189.254`) with a default project of `library`. Full guide: [Migrate NFS Orka images to OCI format with Harbor](https://docs.macstadium.com/orka/oci-images/orka-self-service-migrating-nfs-images-to-oci-with-harbor).
+Requires Orka 3.5+ (check with `orka version`) and a MacStadium-provisioned Harbor instance (request it from support@macstadium.com). Harbor is now the default for new clusters; existing NFS clusters can request a Harbor instance from support and migrate at their own pace, with no engineering consult needed. Harbor credentials are in your firewall's Credentials section in My Cloud; the Harbor URL is usually the last IP in your Orka subnet (for example `https://10.221.189.254`) with a default project of `library`. Full guide: [Migrate NFS Orka images to OCI format with Harbor](https://docs.macstadium.com/orka/oci-images/orka-self-service-migrating-nfs-images-to-oci-with-harbor).
 
 ```bash
 # 1. Add Harbor credentials (namespace-specific: repeat with --namespace for each namespace you deploy in)

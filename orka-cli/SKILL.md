@@ -21,7 +21,7 @@ Starting with Orka 4.0, the CLI command is `orka`. Examples in this skill use `o
 
 ## Essential Context
 
-Orka runs macOS VMs on physical Mac hardware. Orka 4.0 and later run on Apple Silicon (arm64) only: M1/M2/M3/M4 Mac mini, Mac Studio. Orka 3.6 and earlier also run Intel (amd64): Mac Pro, Intel Mac mini, iMac Pro. On 3.6 the two have different command sets: ARM gets `vm push` and `imagecache`; Intel gets power operations (`start`/`stop`/`suspend`/`resume`/`revert`), ISO management, and GPU passthrough. Orka 4.0 removed the Intel set.
+Orka runs macOS VMs on physical Mac hardware. Orka 4.0 and later run on Apple Silicon (arm64) only: M1 through M4 Mac mini and Mac Studio, plus newer generations (for example M5, M6) as MacStadium qualifies them. Orka 3.6 and earlier also run Intel (amd64): Mac Pro, Intel Mac mini, iMac Pro. On 3.6 the two have different command sets: ARM gets `vm push` and `imagecache`; Intel gets power operations (`start`/`stop`/`suspend`/`resume`/`revert`), ISO management, and GPU passthrough. Orka 4.0 removed the Intel set.
 
 Apple silicon nodes run at most 2 VMs each (Apple EULA). Capacity in VM slots is 2 x Apple silicon nodes; set CI concurrency limits at or below that.
 
