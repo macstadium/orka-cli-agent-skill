@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `orka upgrade run`: `--dry-run`, `--macos-idle-timeout`, `--force-macos`, and `--skip-component` (CLI 4.0.1), with the hosted-cluster macOS upgrade and older Upgrade Service caveats.
+- `integrations/github-actions.md`: an "Android emulators" section covering naming-convention pairing (`<ORKA_VM_CONFIG>-emulator` and `-emulator-<suffix>`), the per-job `ORKA_EMULATOR_*` variables and role aliases, the `ORKA_EMULATOR_DEPLOY_TIMEOUT` and `EMULATOR_CONFIG_REFRESH_INTERVAL` container variables, all-or-nothing retry and the capacity breaker, per-runner (not per-job) pairing, and the emulator metrics. Reconciled against orka-github-actions-integration#80.
+
+### Changed
+
+- `SKILL.md`: the hardware line now includes newer Apple silicon generations (M5, M6) alongside M1 through M4.
+- `image-workflows.md`: the macOS 27 host note now states that a cluster using NFS-hosted images or shared VM storage can't currently add macOS 27, and therefore M5 or M6, hosts, and that shared VM storage has no drop-in replacement yet.
+- `migration-workflows.md`: note that in-cluster Harbor is the default for new clusters and that existing NFS clusters can request Harbor from support with no engineering consult.
 
 ## [2.0.0] - 2026-11-03
 
